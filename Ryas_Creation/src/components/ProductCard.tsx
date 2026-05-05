@@ -1,6 +1,6 @@
 import React from 'react'
 import type { Product } from '../types'
-import sampleImg from '../assets/sampleimg.jpg'
+import sampleImg from '/assets/sampleimg.jpg'
 
 function formatPrice(price: number) {
   return `$${Number(price).toFixed(2)}`

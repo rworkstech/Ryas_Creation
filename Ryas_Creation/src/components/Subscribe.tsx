@@ -10,6 +10,7 @@ function Subscribe(): React.JSX.Element {
     setStatus('Thanks! You are subscribed.')
     setName('')
   }
+  // todo event to send email for subscribe
 
   return (
     <section className="subscribe">
@@ -19,8 +20,7 @@ function Subscribe(): React.JSX.Element {
           <p>Stay updated with our latest creations</p>
           <form onSubmit={submit} className="subscribe-form">
             <label>
-              Your Name
-              <input placeholder="Enter your name" value={name} onChange={(e) => setName(e.target.value)} />
+              <input placeholder="Enter your email" value={name} onChange={(e) => setName(e.target.value)} />
             </label>
             <button type="submit">Submit</button>
           </form>
