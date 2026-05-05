@@ -1,0 +1,53 @@
+.subscribe {
+  background: rgb(184, 192, 204);
+  padding: 23232px;
+  border-radius: 8px;
+  margin: 24px 0;
+  color: #0f1720;
+}
+
+.subscribe h4 {
+  margin: 0 0 8px 0;
+  font-size: 20px;
+}
+
+.subscribe-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.subscribe-form label {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+
+.subscribe-form input {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(0,0,0,0.12);
+  margin-top: 6px;
+}
+
+.subscribe-form button {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #0f1720;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+}
+
+.subscribe p {
+  margin: 12px 0 0 0;
+  font-size: 14px;
+}
+
+.subscribe-status {
+  margin-top: 10px;
+  color: #063970;
+  font-weight: 600;
+}

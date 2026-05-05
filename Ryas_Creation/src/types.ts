@@ -1,0 +1,9 @@
+export interface Product {
+  id: number
+  title: string
+  price: number
+  url: string
+  badge?: string
+}
+
+export type Products = Product[]
