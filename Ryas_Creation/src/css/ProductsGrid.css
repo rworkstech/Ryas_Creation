@@ -47,11 +47,6 @@
 .product-media {
   position: relative;
   background: #fafafa;
-}
-
-.product-media {
-  position: relative;
-  background: #fafafa;
   display: flex;
   align-items: center;
   justify-content: center;

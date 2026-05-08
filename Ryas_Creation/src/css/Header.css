@@ -40,9 +40,6 @@
   font-weight: 600;
   font-size: 25px;
   line-height: 1.1;
-}
-
-.main-nav a {
   transition: color 180ms ease, transform 120ms ease;
   position: relative;
 }

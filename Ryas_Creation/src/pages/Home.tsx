@@ -1,12 +1,11 @@
 import React from 'react'
-import ProductsGrid from '../components/ProductsGrid'
+import Gallery from '../components/Gallery'
 import Subscribe from '../components/Subscribe'
-import { products as initialProducts } from '../data/products'
 
 function Home(): React.JSX.Element {
   return (
     <main>
-      <ProductsGrid products={initialProducts} />
+      <Gallery />
       <Subscribe />
     </main>
   )

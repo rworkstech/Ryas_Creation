@@ -14,7 +14,7 @@ function Header(): React.JSX.Element {
                     <nav className="main-nav">
                         <ul>
                             <li><NavLink to="/" end className={({isActive}) => isActive ? 'active' : undefined}>Home</NavLink></li>
-                            <li><NavLink to="/shop-custom-gifts" className={({isActive}) => isActive ? 'active' : undefined}>Shop</NavLink></li>
+                            <li><NavLink to="/shop" className={({isActive}) => isActive ? 'active' : undefined}>Shop</NavLink></li>
                             <li><NavLink to="/aboutpersonalized-items" className={({isActive}) => isActive ? 'active' : undefined}>About</NavLink></li>
                             <li><NavLink to="/contact" className={({isActive}) => isActive ? 'active' : undefined}>Contact</NavLink></li>
                             <li><NavLink to="/refund-policy" className={({isActive}) => isActive ? 'active' : undefined}>Refund policy</NavLink></li>
