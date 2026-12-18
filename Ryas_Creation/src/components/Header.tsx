@@ -3,6 +3,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom'
 import { BiShoppingBag, BiMenu, BiX } from 'react-icons/bi'
 import '../css/Header.css'
 import { PATHS } from '../site'
+import { useBag } from '../cart/cartContext'
 
 const links = [
     { to: PATHS.home, label: 'Home', end: true },
@@ -15,6 +16,7 @@ const links = [
 
 function Header(): React.JSX.Element {
     const { pathname } = useLocation()
+    const { count } = useBag()
     // Remember which page the mobile menu was opened on, so it closes itself after navigating
     const [openOn, setOpenOn] = useState<string | null>(null)
     const open = openOn === pathname
@@ -39,8 +41,17 @@ function Header(): React.JSX.Element {
                 </nav>
 
                 <div className="header-actions">
-                    <Link className="cart-button" to={PATHS.cart} aria-label="Go to cart">
+                    <Link
+                        className="cart-button"
+                        to={PATHS.cart}
+                        aria-label={count ? `Shopping bag, ${count} item${count === 1 ? '' : 's'}` : 'Shopping bag'}
+                    >
                         <BiShoppingBag aria-hidden="true" size={24} />
+                        {count > 0 && (
+                            <span className="bag-count" key={count}>
+                                {count > 99 ? '99+' : count}
+                            </span>
+                        )}
                     </Link>
                     <button
                         className="menu-toggle"

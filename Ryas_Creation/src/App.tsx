@@ -21,7 +21,7 @@ const TITLES: Record<string, string> = {
   [PATHS.contact]: 'Contact Ryas Creation custom printing today | Ryas Creation',
   [PATHS.refund]: 'Refund policy | Ryas Creation',
   [PATHS.privacy]: 'Privacy policy | Ryas Creation',
-  [PATHS.cart]: 'Cart | Ryas Creation',
+  [PATHS.cart]: 'Your bag | Ryas Creation',
 }
 
 /** Scroll to the top and update the tab title whenever the page changes. */

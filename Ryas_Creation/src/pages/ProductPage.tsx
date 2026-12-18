@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { BiChevronRight, BiEnvelope, BiMinus, BiPlus } from 'react-icons/bi'
+import { BiCheckCircle, BiChevronRight, BiEnvelope, BiMinus, BiPlus, BiShoppingBag } from 'react-icons/bi'
 import ProductCard from '../components/ProductCard'
 import NotFound from './NotFound'
 import { findProduct, formatPrice, priceOf, products } from '../data/products'
 import type { Product } from '../types'
 import { PATHS, SITE } from '../site'
+import { useBag } from '../cart/cartContext'
 import '../css/ProductsGrid.css'
 import '../css/Product.css'
 
@@ -22,6 +23,9 @@ function ProductDetail({ product }: { product: Product }): React.JSX.Element {
   const [size, setSize] = useState(product.sizes?.[0])
   const [color, setColor] = useState(product.colors?.[0]?.name)
   const [qty, setQty] = useState(1)
+  // What was last added, so the confirmation can say exactly that
+  const [added, setAdded] = useState<string | null>(null)
+  const bag = useBag()
 
   useEffect(() => {
     document.title = `${product.title} | ${SITE.name}`
@@ -36,18 +40,10 @@ function ProductDetail({ product }: { product: Product }): React.JSX.Element {
     if (index >= 0) setImageIndex(index)
   }
 
-  const orderMailto = () => {
-    const lines = [`Hi! I'd like to order:`, '', `Product: ${product.title}`]
-    if (size) lines.push(`Size: ${size}`)
-    if (color) lines.push(`Color: ${color}`)
-    lines.push(
-      `Quantity: ${qty}`,
-      `Price: ${formatPrice(unitPrice)} each (${formatPrice(unitPrice * qty)} total)`,
-      '',
-      'Name:',
-      'Phone:',
-    )
-    return `mailto:${SITE.email}?subject=${encodeURIComponent(`Order: ${product.title}`)}&body=${encodeURIComponent(lines.join('\n'))}`
+  const addToBag = () => {
+    bag.add({ slug: product.slug, size, color, qty })
+    setAdded([qty > 1 ? `${qty} ×` : '', size, color].filter(Boolean).join(' '))
+    setQty(1)
   }
 
   const customMailto = `mailto:${SITE.email}?subject=${encodeURIComponent('Custom design request')}&body=${encodeURIComponent(
@@ -164,13 +160,19 @@ function ProductDetail({ product }: { product: Product }): React.JSX.Element {
                         <BiPlus />
                       </button>
                     </div>
-                    <a className="btn btn-primary btn-lg order-btn" href={orderMailto()}>
-                      Order now · {formatPrice(unitPrice * qty)}
-                    </a>
+                    <button type="button" className="btn btn-primary btn-lg order-btn" onClick={addToBag}>
+                      <BiShoppingBag size={20} aria-hidden="true" /> Add to bag · {formatPrice(unitPrice * qty)}
+                    </button>
                   </div>
-                  <p className="order-help">
-                    This opens your email with your order details filled in. We’ll reply to confirm your order.
-                  </p>
+                  {added !== null && (
+                    <div className="added-note" role="status">
+                      <BiCheckCircle size={20} aria-hidden="true" />
+                      <span>
+                        Added {added ? <strong>{added}</strong> : 'it'} to your bag.
+                      </span>
+                      <Link to={PATHS.cart}>View bag ({bag.count})</Link>
+                    </div>
+                  )}
                 </>
               )}
 

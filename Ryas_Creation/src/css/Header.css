@@ -101,6 +101,32 @@
   display: none;
 }
 
+.cart-button {
+  position: relative;
+}
+
+.bag-count {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--brand);
+  font: 700 11px/19px var(--font-body);
+  text-align: center;
+  box-shadow: 0 0 0 2px #fff;
+  animation: bag-bump 300ms ease;
+}
+
+@keyframes bag-bump {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
 /* ---------- Mobile ---------- */
 @media (max-width: 960px) {
   .header-inner {
