@@ -1,32 +1,58 @@
-import React from 'react'
-import { NavLink, Link } from 'react-router-dom'
-import { BiShoppingBag } from 'react-icons/bi'
+import React, { useState } from 'react'
+import { NavLink, Link, useLocation } from 'react-router-dom'
+import { BiShoppingBag, BiMenu, BiX } from 'react-icons/bi'
 import '../css/Header.css'
 
+const links = [
+    { to: '/', label: 'Home', end: true },
+    { to: '/shop', label: 'Shop' },
+    { to: '/aboutpersonalized-items', label: 'About' },
+    { to: '/contact', label: 'Contact' },
+    { to: '/refund-policy', label: 'Refund policy' },
+    { to: '/privacy-policy', label: 'Privacy policy' },
+]
+
 function Header(): React.JSX.Element {
+    const { pathname } = useLocation()
+    // Remember which page the mobile menu was opened on, so it closes itself after navigating
+    const [openOn, setOpenOn] = useState<string | null>(null)
+    const open = openOn === pathname
+
     return (
-        <section className='background'>
-            <header className="site-header">
-                <div className="container header-inner">
-                    <Link className="logo" to="/" aria-label="Ryas Creation">
-                        <img src="/assets/logosample.avif" alt="Ryas Creation logo" className='logo'/>
-                    </Link>
-                    <nav className="main-nav">
-                        <ul>
-                            <li><NavLink to="/" end className={({isActive}) => isActive ? 'active' : undefined}>Home</NavLink></li>
-                            <li><NavLink to="/shop" className={({isActive}) => isActive ? 'active' : undefined}>Shop</NavLink></li>
-                            <li><NavLink to="/aboutpersonalized-items" className={({isActive}) => isActive ? 'active' : undefined}>About</NavLink></li>
-                            <li><NavLink to="/contact" className={({isActive}) => isActive ? 'active' : undefined}>Contact</NavLink></li>
-                            <li><NavLink to="/refund-policy" className={({isActive}) => isActive ? 'active' : undefined}>Refund policy</NavLink></li>
-                            <li><NavLink to="/privacy-policy" className={({isActive}) => isActive ? 'active' : undefined}>Privacy policy</NavLink></li>
-                        </ul>
-                    </nav>
+        <header className="site-header">
+            <div className="container header-inner">
+                <Link className="logo" to="/" aria-label="Ryas Creation home">
+                    <img src="/assets/site/logo-trim.png" alt="Ryas Creation logo" />
+                </Link>
+
+                <nav className={`main-nav${open ? ' is-open' : ''}`} id="main-nav">
+                    <ul>
+                        {links.map((l) => (
+                            <li key={l.to}>
+                                <NavLink to={l.to} end={l.end} className={({ isActive }) => (isActive ? 'active' : undefined)}>
+                                    {l.label}
+                                </NavLink>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+
+                <div className="header-actions">
                     <Link className="cart-button" to="/cart" aria-label="Go to cart">
-                        <BiShoppingBag className="cart-icon" aria-hidden="true" size={30}/>
+                        <BiShoppingBag aria-hidden="true" size={24} />
                     </Link>
+                    <button
+                        className="menu-toggle"
+                        aria-label={open ? 'Close menu' : 'Open menu'}
+                        aria-expanded={open}
+                        aria-controls="main-nav"
+                        onClick={() => setOpenOn(open ? null : pathname)}
+                    >
+                        {open ? <BiX size={26} /> : <BiMenu size={26} />}
+                    </button>
                 </div>
-            </header>
-        </section>
+            </div>
+        </header>
     )
 }
 

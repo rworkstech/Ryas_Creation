@@ -1,8 +1,11 @@
 import React from "react"
+import { BiChevronLeft, BiChevronRight } from 'react-icons/bi'
 
 type ImageItem = {
   id: string | number
   src: string
+  alt?: string
+  fit?: 'cover' | 'contain'
 }
 
 function Carousel({
@@ -13,7 +16,7 @@ function Carousel({
   items: ImageItem[]
   itemsPerPage?: number
   onImgError?: (e: React.SyntheticEvent<HTMLImageElement, Event>) => void
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const handleImgError = onImgError ?? (() => {})
 
   const [visible, setVisible] = React.useState(itemsPerPage)
@@ -21,7 +24,7 @@ function Carousel({
     function onResize() {
       const w = window.innerWidth
       if (w < 720) setVisible(1)
-      else if (w < 1000) setVisible(2)
+      else if (w < 1000) setVisible(Math.min(2, itemsPerPage))
       else setVisible(itemsPerPage)
     }
     onResize()
@@ -36,30 +39,52 @@ function Carousel({
   const [page, setPage] = React.useState(0)
   const safePage = Math.min(page, pageCount - 1)
 
-  const prev = () => setPage((p) => Math.max(0, p - 1))
-  const next = () => setPage((p) => Math.min(pageCount - 1, p + 1))
+  if (items.length === 0) return null
+
+  const prev = () => setPage(Math.max(0, safePage - 1))
+  const next = () => setPage(Math.min(pageCount - 1, safePage + 1))
+  const hasControls = pageCount > 1
 
   return (
     <div className="carousel">
-      <button className="carousel-btn prev" onClick={prev} aria-label="Previous" disabled={page === 0}>
-        ‹
-      </button>
       <div className="carousel-viewport">
         <div className="carousel-track" style={{ transform: `translateX(-${safePage * 100}%)` }}>
           {pages.map((pg, pi) => (
-            <div className="carousel-page" key={pi}>
+            <div className="carousel-page" key={pi} aria-hidden={pi !== safePage}>
               {pg.map((it) => (
-                <div className="carousel-item" key={it.id}>
-                  <img src={it.src} onError={handleImgError} alt={`img-${it.id}`} />
+                <div className={`carousel-item${it.fit === 'contain' ? ' is-contain' : ''}`} key={it.id}>
+                  <img src={it.src} onError={handleImgError} alt={it.alt ?? `Gallery image ${it.id}`} loading="lazy" />
                 </div>
+              ))}
+              {/* keep items the same width on a partly-filled last page */}
+              {Array.from({ length: visible - pg.length }, (_, k) => (
+                <div className="carousel-item is-empty" key={`empty-${k}`} />
               ))}
             </div>
           ))}
         </div>
       </div>
-      <button className="carousel-btn next" onClick={next} aria-label="Next" disabled={page === pageCount - 1}>
-        ›
-      </button>
+
+      {hasControls && (
+        <div className="carousel-controls">
+          <button className="carousel-btn" onClick={prev} aria-label="Previous" disabled={safePage === 0}>
+            <BiChevronLeft size={22} />
+          </button>
+          <div className="carousel-dots">
+            {pages.map((_, i) => (
+              <button
+                key={i}
+                className={`carousel-dot${i === safePage ? ' active' : ''}`}
+                aria-label={`Go to page ${i + 1}`}
+                onClick={() => setPage(i)}
+              />
+            ))}
+          </div>
+          <button className="carousel-btn" onClick={next} aria-label="Next" disabled={safePage === pageCount - 1}>
+            <BiChevronRight size={22} />
+          </button>
+        </div>
+      )}
     </div>
   )
 }

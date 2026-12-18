@@ -8,11 +8,11 @@ import Shop from './pages/Shop'
 
 function App(): React.JSX.Element {
   return (
-    <div style={{ backgroundColor: 'transparent' }} className="site-root">
+    <div className="site-root">
       <Header />
       <Routes>
         <Route index path="/" element={<Home />} />
-        <Route index path="/shop" element={<Shop />} />
+        <Route path="/shop" element={<Shop />} />
       </Routes>
       <Footer />
     </div>
