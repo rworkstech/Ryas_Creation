@@ -10,8 +10,6 @@ export const SITE = {
   hours: '9 AM – 5 PM',
   facebook: 'https://www.facebook.com/profile.php?id=100088714841367',
   tiktok: 'https://www.tiktok.com/@ryascreation',
-  /** The current Hostinger store, where products are bought until checkout moves to this site. */
-  storeUrl: 'https://ryascreation.com',
 }
 
 // Paths match the live site so existing links and search results keep working.

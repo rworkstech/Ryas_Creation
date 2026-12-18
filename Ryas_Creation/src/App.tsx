@@ -11,6 +11,7 @@ import RefundPolicy from './pages/RefundPolicy'
 import PrivacyPolicy from './pages/PrivacyPolicy'
 import Cart from './pages/Cart'
 import NotFound from './pages/NotFound'
+import ProductPage from './pages/ProductPage'
 import { PATHS } from './site'
 
 const TITLES: Record<string, string> = {
@@ -28,7 +29,8 @@ function RouteEffects(): null {
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo(0, 0)
-    document.title = TITLES[pathname] ?? 'Page not found | Ryas Creation'
+    // Pages not listed here (products, 404) set their own title
+    if (TITLES[pathname]) document.title = TITLES[pathname]
   }, [pathname])
   return null
 }
@@ -49,6 +51,8 @@ function App(): React.JSX.Element {
         {/* short aliases */}
         <Route path="/shop" element={<Navigate to={PATHS.shop} replace />} />
         <Route path="/about" element={<Navigate to={PATHS.about} replace />} />
+        {/* product pages live at /<slug>, like on the old store */}
+        <Route path="/:slug" element={<ProductPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />

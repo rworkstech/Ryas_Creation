@@ -5,7 +5,7 @@ import PageHeader from '../components/PageHeader'
 import { PATHS, SITE } from '../site'
 import '../css/Pages.css'
 
-// Placeholder until checkout is built into this site. Purchases currently happen on the Hostinger store.
+// Placeholder until online checkout is added. For now orders are sent by email from each product page.
 function Cart(): React.JSX.Element {
   return (
     <main>
@@ -15,7 +15,7 @@ function Cart(): React.JSX.Element {
           <div className="empty-state">
             <span className="value-icon"><BiShoppingBag size={32} aria-hidden="true" /></span>
             <h2>Ready to order?</h2>
-            <p>Pick a product from our shop to choose your options and check out securely.</p>
+            <p>Choose a product from our shop, pick your size and color, and send us your order. We’ll reply to confirm it.</p>
             <div className="empty-actions">
               <Link to={PATHS.shop} className="btn btn-primary">Browse the shop</Link>
               <a href={`mailto:${SITE.email}`} className="btn btn-outline">Ask about a custom order</a>

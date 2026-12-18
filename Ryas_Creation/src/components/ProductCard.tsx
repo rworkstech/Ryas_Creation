@@ -1,27 +1,30 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 import type { Product } from '../types'
-import { SITE } from '../site'
-
-function formatPrice(price: number) {
-  return `$${Number(price).toFixed(2)}`
-}
+import { formatPrice, hasPriceRange } from '../data/products'
 
 function ProductCard({ product }: { product: Product }): React.JSX.Element {
-  // Until checkout lives on this site, product pages (and buying) are on the Hostinger store.
-  const href = `${SITE.storeUrl}/${product.slug}`
-
   return (
     <article className="product-card">
-      <a href={href} className="product-link">
+      <Link to={`/${product.slug}`} className="product-link">
         <div className="product-media">
           {product.badge && <div className="badge">{product.badge}</div>}
-          <img src={product.image} alt={product.title} loading="lazy" />
+          <img src={product.images[0]} alt={product.title} loading="lazy" />
         </div>
         <div className="product-body">
           <h3 className="product-title">{product.title}</h3>
-          <p className="product-price">{formatPrice(product.price)}</p>
+          <p className="product-price">
+            {product.custom ? (
+              'Priced by design'
+            ) : (
+              <>
+                {hasPriceRange(product) && <span className="from">From </span>}
+                {formatPrice(product.price)}
+              </>
+            )}
+          </p>
         </div>
-      </a>
+      </Link>
     </article>
   )
 }

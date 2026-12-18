@@ -1,10 +1,14 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { BiSearchAlt } from 'react-icons/bi'
 import { PATHS } from '../site'
 import '../css/Pages.css'
 
 function NotFound(): React.JSX.Element {
+  useEffect(() => {
+    document.title = 'Page not found | Ryas Creation'
+  }, [])
+
   return (
     <main>
       <section className="page-section">
