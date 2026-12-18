@@ -1,11 +1,12 @@
 import React from 'react'
 import ProductsGrid from '../components/ProductsGrid'
-import { products as initialProducts } from '../data/products'
+import { useCatalog } from '../catalog/catalogContext'
 
 function Shop(): React.JSX.Element {
+  const { products } = useCatalog()
   return (
     <main>
-      <ProductsGrid products={initialProducts} />
+      <ProductsGrid products={products} />
     </main>
   )
 }

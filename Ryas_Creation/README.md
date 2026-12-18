@@ -1,73 +1,61 @@
-# React + TypeScript + Vite
+# Ryas Creation website
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The website for Ryas Creation (ryascreations.com): shop, shopping bag, Stripe checkout, and an admin page for
+changing products and business info. It runs on Cloudflare Workers.
 
-Currently, two official plugins are available:
+- **Website:** React + Vite (`src/`)
+- **Server:** a Cloudflare Worker (`worker/`) for the product catalog, checkout, admin sign-in and photo uploads
+- **Database:** Cloudflare D1 holds products and business info; Cloudflare R2 holds uploaded photos
+- **Payments:** Stripe Checkout
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Admin page
 
-## React Compiler
+Go to **/admin** (for example `https://ryascreations.com/admin`) and sign in with the admin password. From there you can:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- add, edit, copy, hide, reorder and delete products (photos, sizes, colors, different prices per size or color)
+- change business details (phone, email, hours, address, social links) and the text on the home and About pages
 
-## Expanding the ESLint configuration
+Changes appear on the website as soon as you save. The first time the site runs, the database is filled with the
+starting products and text from `src/data/defaults.ts`.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Run it on your computer
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+1. `pnpm install`
+2. Copy `.dev.vars.example` to `.dev.vars` and fill in `ADMIN_PASSWORD` (and a Stripe **test** key to try checkout).
+3. `pnpm dev`, then open the address it prints. Local changes use a local test database in `.wrangler/` and never
+   touch the real site.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+`.dev.vars` holds secrets and is never committed.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Put it online (Cloudflare)
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+One-time setup:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+1. In the Cloudflare dashboard, turn on **R2** (photo storage, free up to 10 GB).
+2. `npx wrangler login`
+3. `pnpm run deploy`. The first deploy creates the database and photo storage automatically.
+4. Set the secrets (each command asks for the value):
+   - `npx wrangler secret put ADMIN_PASSWORD`: the admin page password. Use a long one.
+   - `npx wrangler secret put STRIPE_SECRET_KEY`: from the Stripe dashboard (start with the `sk_test_` key, switch to `sk_live_` when ready).
+   - optional `npx wrangler secret put STRIPE_SHIPPING_RATE`: a Stripe Shipping Rate id (`shr_…`) to charge for shipping.
+5. In Cloudflare: **Workers & Pages → ryas-creation → Settings → Domains & Routes → Add → Custom domain** and add
+   `ryascreations.com` (and `www.ryascreations.com`).
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+After that, run `pnpm run deploy` to publish changes. To deploy automatically on every push to GitHub, connect the
+repository under **Workers & Pages → ryas-creation → Settings → Builds**, with root directory `Ryas_Creation` and
+deploy command `npx wrangler deploy` (build command `pnpm run build`).
+
+## Stripe
+
+- Turn on **successful payment receipts** (Settings → Emails) so customers get a receipt.
+- Turn on email notifications for successful payments so you hear about each order. Orders show the items, sizes,
+  colors, phone number, and pickup or shipping address.
+- Test card: `4242 4242 4242 4242`, any future date, any CVC.
+
+## Scripts
+
+- `pnpm dev`: run locally
+- `pnpm build`: type-check and build
+- `pnpm lint`: check the code
+- `pnpm run deploy`: build and publish to Cloudflare
+- `pnpm cf-typegen`: regenerate `worker-configuration.d.ts` after changing `wrangler.jsonc`

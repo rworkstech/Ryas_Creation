@@ -1,9 +1,10 @@
 import React from 'react'
 import PageHeader from '../components/PageHeader'
-import { SITE } from '../site'
+import { useSite } from '../catalog/catalogContext'
 import '../css/Pages.css'
 
 function RefundPolicy(): React.JSX.Element {
+  const site = useSite()
   return (
     <main>
       <PageHeader eyebrow="Policies" title="Returns & Refunds policy" />
@@ -41,7 +42,7 @@ function RefundPolicy(): React.JSX.Element {
               following address:
             </p>
             <address>
-              {SITE.returnAddress.map((line) => (
+              {site.address.map((line) => (
                 <React.Fragment key={line}>
                   {line}
                   <br />
@@ -58,7 +59,7 @@ function RefundPolicy(): React.JSX.Element {
               <h2>Contact us</h2>
               <p>
                 If you have any questions about our Returns and Refunds Policy, please contact us by e-mail at{' '}
-                <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+                <a href={`mailto:${site.email}`}>{site.email}</a>.
               </p>
             </div>
           </article>

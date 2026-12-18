@@ -1,9 +1,10 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import type { Product } from '../types'
-import { formatPrice, hasPriceRange } from '../data/products'
+import { formatPrice, priceRange } from '../data/pricing'
 
 function ProductCard({ product }: { product: Product }): React.JSX.Element {
+  const { min, max } = priceRange(product)
   return (
     <article className="product-card">
       <Link to={`/${product.slug}`} className="product-link">
@@ -18,8 +19,8 @@ function ProductCard({ product }: { product: Product }): React.JSX.Element {
               'Priced by design'
             ) : (
               <>
-                {hasPriceRange(product) && <span className="from">From </span>}
-                {formatPrice(product.price)}
+                {min !== max && <span className="from">From </span>}
+                {formatPrice(min)}
               </>
             )}
           </p>

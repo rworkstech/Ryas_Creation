@@ -1,0 +1,11 @@
+# Copy this file to .dev.vars (never commit it) to use the admin page and checkout with `npm run dev`.
+# On Cloudflare, set the same values with: npx wrangler secret put <NAME>
+
+# Password for ryascreations.com/admin. Use a long one.
+ADMIN_PASSWORD=choose-a-long-password
+
+# Stripe TEST secret key from https://dashboard.stripe.com/test/apikeys
+STRIPE_SECRET_KEY=sk_test_...
+
+# Optional: a Shipping Rate id (shr_...) from the Stripe dashboard, charged when the customer chooses shipping.
+STRIPE_SHIPPING_RATE=

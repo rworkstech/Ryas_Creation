@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom'
 import { BiMinus, BiPlus, BiShoppingBag, BiTrash, BiLockAlt, BiStore, BiPackage } from 'react-icons/bi'
 import PageHeader from '../components/PageHeader'
 import { useBag, type BagLine } from '../cart/cartContext'
-import { formatPrice } from '../data/products'
-import { PATHS, SITE } from '../site'
+import { formatPrice } from '../data/pricing'
+import { PATHS } from '../site'
+import { useCatalog } from '../catalog/catalogContext'
 import '../css/Pages.css'
 import '../css/Product.css'
 import '../css/Cart.css'
@@ -12,7 +13,7 @@ import '../css/Cart.css'
 type Delivery = 'pickup' | 'ship'
 
 // Backup for when card checkout is unavailable: sends the whole bag to the shop by email.
-function orderEmail(lines: BagLine[], subtotal: number): string {
+function orderEmail(lines: BagLine[], subtotal: number, email: string): string {
   const body = [
     "Hi! I'd like to place this order:",
     '',
@@ -27,11 +28,13 @@ function orderEmail(lines: BagLine[], subtotal: number): string {
     'Phone:',
     'Pickup or shipping address:',
   ].join('\n')
-  return `mailto:${SITE.email}?subject=${encodeURIComponent('New order from the website')}&body=${encodeURIComponent(body)}`
+  return `mailto:${email}?subject=${encodeURIComponent('New order from the website')}&body=${encodeURIComponent(body)}`
 }
 
 function Cart(): React.JSX.Element {
   const { lines, count, subtotal, setQty, remove, clear } = useBag()
+  const { site, products } = useCatalog()
+  const customProduct = products.find((p) => p.custom)
   const [delivery, setDelivery] = useState<Delivery>('pickup')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -70,7 +73,9 @@ function Cart(): React.JSX.Element {
               <p>Find something you love in our shop, or send us your own design idea.</p>
               <div className="empty-actions">
                 <Link to={PATHS.shop} className="btn btn-primary">Browse the shop</Link>
-                <Link to="/custom-t-shirts-2" className="btn btn-outline">Add your own design</Link>
+                {customProduct && (
+                  <Link to={`/${customProduct.slug}`} className="btn btn-outline">Add your own design</Link>
+                )}
               </div>
             </div>
           </div>
@@ -130,7 +135,7 @@ function Cart(): React.JSX.Element {
                 <BiStore size={20} aria-hidden="true" />
                 <span>
                   <strong>Pick up</strong>
-                  <small>In {SITE.city}. We’ll let you know when it’s ready.</small>
+                  <small>In {site.city}. We’ll let you know when it’s ready.</small>
                 </span>
               </label>
               <label className={delivery === 'ship' ? 'is-active' : ''}>
@@ -153,7 +158,7 @@ function Cart(): React.JSX.Element {
             )}
             <p className="order-help">
               Pay securely by card on the next page, powered by Stripe. Prefer not to pay online?{' '}
-              <a href={orderEmail(lines, subtotal)}>Send your order by email</a>.
+              <a href={orderEmail(lines, subtotal, site.email)}>Send your order by email</a>.
             </p>
             <div className="summary-links">
               <Link to={PATHS.shop}>Continue shopping</Link>

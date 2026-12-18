@@ -1,19 +1,22 @@
+// Shared by the website, the admin page and the Cloudflare Worker.
+
 export interface ColorOption {
   name: string
-  /** Swatch color shown on the color button */
+  /** Swatch color shown on the color button, e.g. "#ffffff" */
   hex: string
-  /** Photo to show when this color is selected */
+  /** Photo to show when this color is selected (one of the product's images) */
   image?: string
 }
 
 export interface Product {
-  id: number
+  /** Stable id; never shown to customers */
+  id: string
   title: string
-  /** Lowest price; shown as "From $x" when variants cost more */
-  price: number
-  /** Product page path, same as on the old store (e.g. "salt-of-the-earth-unisex-hoodie") */
+  /** Product page address: ryascreations.com/<slug> */
   slug: string
-  /** First image is the main photo */
+  /** Normal price in dollars */
+  price: number
+  /** Photo addresses; the first is the main photo */
   images: string[]
   badge?: string
   description?: string
@@ -21,10 +24,39 @@ export interface Product {
   note?: string
   sizes?: string[]
   colors?: ColorOption[]
-  /** Price for a specific size/color; defaults to `price` */
-  variantPrice?: (size: string | undefined, color: string | undefined) => number
-  /** Custom items are quoted by email instead of ordered directly */
+  /** Prices that differ from `price`, keyed by variantKey(size, color) */
+  prices?: Record<string, number>
+  /** Custom items are quoted by email instead of added to the bag */
   custom?: boolean
+  /** Hidden products are kept but not shown in the shop */
+  hidden?: boolean
 }
 
-export type Products = Product[]
+/** Business details and page text the admin can change */
+export interface SiteInfo {
+  name: string
+  tagline: string
+  /** One sentence about the business; shown on the About page and in the footer */
+  shortAbout: string
+  phone: string
+  email: string
+  city: string
+  /** Mailing address lines, used for returns */
+  address: string[]
+  hours: string
+  facebook: string
+  tiktok: string
+  instagram: string
+  heroEyebrow: string
+  heroTitle: string
+  /** Last words of the headline, shown in the accent color */
+  heroAccent: string
+  heroText: string
+  /** About page paragraphs, separated by blank lines */
+  aboutText: string
+}
+
+export interface Catalog {
+  site: SiteInfo
+  products: Product[]
+}

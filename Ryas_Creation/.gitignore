@@ -26,3 +26,8 @@ dist-ssr
 # Secrets and Netlify local state
 .env
 .netlify
+
+# Cloudflare local state and secrets
+.wrangler
+.dev.vars*
+!.dev.vars.example

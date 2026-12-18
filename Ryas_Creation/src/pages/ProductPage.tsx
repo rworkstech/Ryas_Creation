@@ -3,15 +3,17 @@ import { Link, useParams } from 'react-router-dom'
 import { BiCheckCircle, BiChevronRight, BiEnvelope, BiMinus, BiPlus, BiShoppingBag } from 'react-icons/bi'
 import ProductCard from '../components/ProductCard'
 import NotFound from './NotFound'
-import { findProduct, formatPrice, priceOf, products } from '../data/products'
+import { formatPrice, priceOf } from '../data/pricing'
 import type { Product } from '../types'
-import { PATHS, SITE } from '../site'
+import { PATHS } from '../site'
+import { useCatalog } from '../catalog/catalogContext'
 import { useBag } from '../cart/cartContext'
 import '../css/ProductsGrid.css'
 import '../css/Product.css'
 
 function ProductPage(): React.JSX.Element {
   const { slug } = useParams()
+  const { findProduct } = useCatalog()
   const product = findProduct(slug)
   if (!product) return <NotFound />
   // key resets the selections when moving between products
@@ -26,10 +28,11 @@ function ProductDetail({ product }: { product: Product }): React.JSX.Element {
   // What was last added, so the confirmation can say exactly that
   const [added, setAdded] = useState<string | null>(null)
   const bag = useBag()
+  const { site, products } = useCatalog()
 
   useEffect(() => {
-    document.title = `${product.title} | ${SITE.name}`
-  }, [product.title])
+    document.title = `${product.title} | ${site.name}`
+  }, [product.title, site.name])
 
   const unitPrice = priceOf(product, size, color)
 
@@ -46,7 +49,7 @@ function ProductDetail({ product }: { product: Product }): React.JSX.Element {
     setQty(1)
   }
 
-  const customMailto = `mailto:${SITE.email}?subject=${encodeURIComponent('Custom design request')}&body=${encodeURIComponent(
+  const customMailto = `mailto:${site.email}?subject=${encodeURIComponent('Custom design request')}&body=${encodeURIComponent(
     `Hi! I'd like a custom design.\n\nWhat I'd like printed:\nItem (t-shirt, hoodie, tumbler...):\nSizes and quantities:\nWhen I need it by:\n`,
   )}`
 
@@ -184,7 +187,7 @@ function ProductDetail({ product }: { product: Product }): React.JSX.Element {
               )}
 
               <ul className="product-perks">
-                <li>Printed by a family-owned business in {SITE.city}</li>
+                <li>Printed by a family-owned business in {site.city}</li>
                 {!product.custom && customProduct && (
                   <li>
                     Want something different? <Link to={`/${customProduct.slug}`}>Add your own design</Link>
@@ -200,6 +203,7 @@ function ProductDetail({ product }: { product: Product }): React.JSX.Element {
         </div>
       </section>
 
+      {related.length > 0 && (
       <section className="products related">
         <div className="container">
           <h2 className="section-title">You may also like</h2>
@@ -210,6 +214,7 @@ function ProductDetail({ product }: { product: Product }): React.JSX.Element {
           </div>
         </div>
       </section>
+      )}
     </main>
   )
 }

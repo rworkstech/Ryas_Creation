@@ -1,10 +1,11 @@
 import React, { useState } from 'react'
 import { BiEnvelope, BiPhone, BiMap, BiTime } from 'react-icons/bi'
 import PageHeader from '../components/PageHeader'
-import { SITE } from '../site'
+import { useSite } from '../catalog/catalogContext'
 import '../css/Pages.css'
 
 function Contact(): React.JSX.Element {
+  const site = useSite()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
@@ -14,7 +15,7 @@ function Contact(): React.JSX.Element {
     e.preventDefault()
     const subject = `Website message from ${name || email}`
     const body = `${message}\n\n— ${name || 'No name given'}\n${email}`
-    window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
   }
 
   return (
@@ -29,32 +30,32 @@ function Contact(): React.JSX.Element {
         <div className="container">
           <div className="contact-grid">
             <div className="contact-info">
-              <a className="info-card" href={`mailto:${SITE.email}`}>
+              <a className="info-card" href={`mailto:${site.email}`}>
                 <span className="value-icon"><BiEnvelope size={22} aria-hidden="true" /></span>
                 <div>
                   <h3>Email</h3>
-                  <p>{SITE.email}</p>
+                  <p>{site.email}</p>
                 </div>
               </a>
-              <a className="info-card" href={`tel:${SITE.phone.replace(/-/g, '')}`}>
+              <a className="info-card" href={`tel:${site.phone.replace(/-/g, '')}`}>
                 <span className="value-icon"><BiPhone size={22} aria-hidden="true" /></span>
                 <div>
                   <h3>Phone</h3>
-                  <p>{SITE.phone}</p>
+                  <p>{site.phone}</p>
                 </div>
               </a>
               <div className="info-card">
                 <span className="value-icon"><BiMap size={22} aria-hidden="true" /></span>
                 <div>
                   <h3>Location</h3>
-                  <p>{SITE.city}</p>
+                  <p>{site.city}</p>
                 </div>
               </div>
               <div className="info-card">
                 <span className="value-icon"><BiTime size={22} aria-hidden="true" /></span>
                 <div>
                   <h3>Hours</h3>
-                  <p>{SITE.hours}</p>
+                  <p>{site.hours}</p>
                 </div>
               </div>
             </div>
@@ -97,8 +98,8 @@ function Contact(): React.JSX.Element {
 
           <div className="map">
             <iframe
-              title={`Map of ${SITE.city}`}
-              src={`https://www.google.com/maps?q=${encodeURIComponent('Mount Pleasant, Utah')}&z=13&output=embed`}
+              title={`Map of ${site.city}`}
+              src={`https://www.google.com/maps?q=${encodeURIComponent(site.city)}&z=13&output=embed`}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
             />

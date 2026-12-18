@@ -2,13 +2,16 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { BiRightArrowAlt } from 'react-icons/bi'
 import ProductCard from './ProductCard'
-import { products } from '../data/products'
+import { useCatalog } from '../catalog/catalogContext'
 import { PATHS } from '../site'
 import '../css/ProductsGrid.css'
 
-function FeaturedProducts(): React.JSX.Element {
+function FeaturedProducts(): React.JSX.Element | null {
+  const { products } = useCatalog()
   // Best sellers first, then the rest in catalog order
   const featured = [...products].sort((a, b) => Number(!!b.badge) - Number(!!a.badge)).slice(0, 4)
+
+  if (featured.length === 0) return null
 
   return (
     <section className="products featured">

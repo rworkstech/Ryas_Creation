@@ -1,10 +1,11 @@
 import React from 'react'
 import PageHeader from '../components/PageHeader'
-import { SITE } from '../site'
+import { useSite } from '../catalog/catalogContext'
 import '../css/Pages.css'
 
 function PrivacyPolicy(): React.JSX.Element {
-  const mail = <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+  const site = useSite()
+  const mail = <a href={`mailto:${site.email}`}>{site.email}</a>
 
   return (
     <main>

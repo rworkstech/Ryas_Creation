@@ -1,5 +1,5 @@
 import './css/App.css'
-import React, { useEffect } from 'react'
+import React, { Suspense, lazy, useEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Header from './components/Header.tsx'
 import Footer from './components/Footer.tsx'
@@ -14,6 +14,9 @@ import OrderConfirmed from './pages/OrderConfirmed'
 import NotFound from './pages/NotFound'
 import ProductPage from './pages/ProductPage'
 import { PATHS } from './site'
+
+// The admin page is only downloaded when someone opens /admin
+const Admin = lazy(() => import('./admin/Admin'))
 
 const TITLES: Record<string, string> = {
   [PATHS.home]: 'Custom Printing & Personalized Gifts | Ryas Creation',
@@ -38,6 +41,27 @@ function RouteEffects(): null {
 }
 
 function App(): React.JSX.Element {
+  const { pathname } = useLocation()
+
+  if (pathname === PATHS.admin || pathname.startsWith(`${PATHS.admin}/`)) {
+    return (
+      <>
+        <RouteEffects />
+        <Suspense
+          fallback={
+            <div className="site-loading" aria-busy="true" aria-label="Loading">
+              <span className="spinner" />
+            </div>
+          }
+        >
+          <Routes>
+            <Route path={`${PATHS.admin}/*`} element={<Admin />} />
+          </Routes>
+        </Suspense>
+      </>
+    )
+  }
+
   return (
     <div className="site-root">
       <RouteEffects />

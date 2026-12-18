@@ -4,30 +4,30 @@ import { BiHomeHeart, BiPalette, BiBriefcase } from 'react-icons/bi'
 import PageHeader from '../components/PageHeader'
 import Gallery from '../components/Gallery'
 import { PATHS } from '../site'
+import { useSite } from '../catalog/catalogContext'
 import '../css/Pages.css'
 
 function About(): React.JSX.Element {
+  const site = useSite()
+  const paragraphs = site.aboutText.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
   return (
     <main>
-      <PageHeader eyebrow="About us" title="About Ryas Creation" />
+      <PageHeader eyebrow="About us" title={`About ${site.name}`} />
 
       <section className="page-section">
         <div className="container">
           <div className="about-intro">
             <div className="about-text">
-              <p className="about-lead">Family-owned business creating unforgettable printed moments.</p>
-              <p>
-                Ryas Creation is the place where you bring your ideas into reality. From matching shirts for a family
-                trip to uniforms for your business, we print custom tees, hoodies, tumblers and personalized gifts
-                designed around you.
-              </p>
-              <p>Have an idea? Tell us about it and we’ll help you create it.</p>
+              {site.shortAbout && <p className="about-lead">{site.shortAbout}</p>}
+              {paragraphs.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
               <Link to={PATHS.contact} className="btn btn-primary">
                 Get in touch
               </Link>
             </div>
             <div className="about-logo">
-              <img src="/assets/site/logo-trim.png" alt="Ryas Creation Gift Shop logo" />
+              <img src="/assets/site/logo-trim.png" alt={`${site.name} logo`} />
             </div>
           </div>
 

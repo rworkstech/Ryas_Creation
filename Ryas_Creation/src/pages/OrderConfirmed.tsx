@@ -3,11 +3,13 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { BiCheckCircle } from 'react-icons/bi'
 import PageHeader from '../components/PageHeader'
 import { useBag } from '../cart/cartContext'
-import { PATHS, SITE } from '../site'
+import { PATHS } from '../site'
+import { useSite } from '../catalog/catalogContext'
 import '../css/Pages.css'
 
 /** Stripe sends customers here after they pay. */
 function OrderConfirmed(): React.JSX.Element {
+  const site = useSite()
   const [params] = useSearchParams()
   const paid = params.has('session_id')
   const { count, clear } = useBag()
@@ -30,8 +32,8 @@ function OrderConfirmed(): React.JSX.Element {
               ready for pickup or on its way.
             </p>
             <p>
-              Questions? Call us at <a href={`tel:${SITE.phone}`}>{SITE.phone}</a> or email{' '}
-              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+              Questions? Call us at <a href={`tel:${site.phone}`}>{site.phone}</a> or email{' '}
+              <a href={`mailto:${site.email}`}>{site.email}</a>.
             </p>
             <div className="empty-actions">
               <Link to={PATHS.shop} className="btn btn-primary">Keep shopping</Link>

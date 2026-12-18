@@ -1,13 +1,11 @@
 // Creates a Stripe Checkout page for the shopping bag.
 //
-// Prices are always looked up here, from the product catalog, never taken from the browser,
+// Prices are always looked up here, from the product database, never taken from the browser,
 // so nobody can change what they pay by editing the page.
-//
-// Used by the Netlify function (netlify/functions/checkout.ts) and by `npm run dev` (vite.config.ts).
 
 import Stripe from 'stripe'
-import { findProduct, priceOf } from '../src/data/products.ts'
-import { SITE } from '../src/site.ts'
+import { priceOf } from '../src/data/pricing.ts'
+import type { Catalog } from '../src/types.ts'
 
 export interface CheckoutEnv {
   /** Secret key from the Stripe dashboard (sk_test_… or sk_live_…). Never put this in the website code. */
@@ -36,14 +34,14 @@ function json(status: number, body: unknown): Response {
   })
 }
 
-function lineItems(rawItems: unknown, origin: string): Stripe.Checkout.SessionCreateParams.LineItem[] {
+function lineItems(rawItems: unknown, origin: string, catalog: Catalog): Stripe.Checkout.SessionCreateParams.LineItem[] {
   if (!Array.isArray(rawItems) || rawItems.length === 0) throw new CheckoutError(400, 'Your bag is empty.')
   if (rawItems.length > MAX_LINES) throw new CheckoutError(400, 'Too many different items in one order.')
 
   return rawItems.map((raw: unknown) => {
     const item = (raw ?? {}) as Record<string, unknown>
-    const product = typeof item.slug === 'string' ? findProduct(item.slug) : undefined
-    if (!product || product.custom) throw new CheckoutError(400, 'An item in your bag is no longer available.')
+    const product = typeof item.slug === 'string' ? catalog.products.find((p) => p.slug === item.slug) : undefined
+    if (!product || product.custom || product.hidden) throw new CheckoutError(400, 'An item in your bag is no longer available.')
 
     const size = typeof item.size === 'string' ? item.size : undefined
     const color = typeof item.color === 'string' ? item.color : undefined
@@ -80,7 +78,7 @@ function lineItems(rawItems: unknown, origin: string): Stripe.Checkout.SessionCr
 }
 
 /** Handles POST { items: [{ slug, size, color, qty }], delivery: 'pickup' | 'ship' } and returns { url }. */
-export async function handleCheckout(request: Request, env: CheckoutEnv): Promise<Response> {
+export async function handleCheckout(request: Request, env: CheckoutEnv, loadCatalog: () => Promise<Catalog>): Promise<Response> {
   if (request.method !== 'POST') return json(405, { error: 'Method not allowed.' })
 
   const secretKey = env.STRIPE_SECRET_KEY?.trim()
@@ -97,19 +95,21 @@ export async function handleCheckout(request: Request, env: CheckoutEnv): Promis
     }
 
     const origin = new URL(request.url).origin
+    const catalog = await loadCatalog()
+    const { site } = catalog
     const delivery: Delivery = body.delivery === 'ship' ? 'ship' : 'pickup'
     const shippingRate = env.STRIPE_SHIPPING_RATE?.trim()
 
     const stripe = new Stripe(secretKey)
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
-      line_items: lineItems(body.items, origin),
+      line_items: lineItems(body.items, origin, catalog),
       success_url: `${origin}/order-confirmed?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/cart`,
       phone_number_collection: { enabled: true },
       metadata: { delivery },
       payment_intent_data: {
-        description: `${SITE.name} website order (${delivery === 'ship' ? 'ship' : 'pickup'})`,
+        description: `${site.name} website order (${delivery === 'ship' ? 'ship' : 'pickup'})`,
         metadata: { delivery },
       },
       ...(delivery === 'ship'
@@ -123,7 +123,7 @@ export async function handleCheckout(request: Request, env: CheckoutEnv): Promis
           message:
             delivery === 'ship'
               ? 'We’ll email you when your order ships.'
-              : `Pickup in ${SITE.city}. We’ll contact you when your order is ready.`,
+              : `Pickup in ${site.city}. We’ll contact you when your order is ready.`,
         },
       },
     })

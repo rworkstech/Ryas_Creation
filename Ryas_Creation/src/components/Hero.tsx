@@ -3,20 +3,20 @@ import { Link } from 'react-router-dom'
 import { BiRightArrowAlt } from 'react-icons/bi'
 import '../css/Hero.css'
 import { PATHS } from '../site'
+import { useSite } from '../catalog/catalogContext'
 
 function Hero(): React.JSX.Element {
+  const site = useSite()
   return (
     <section className="hero">
       <div className="container hero-inner">
         <div className="hero-copy">
-          <p className="eyebrow">Prints &amp; Uniforms · Personalized gifts</p>
+          {site.heroEyebrow && <p className="eyebrow">{site.heroEyebrow}</p>}
           <h1 className="hero-title">
-            Bring your ideas <span className="accent">into reality.</span>
+            {site.heroTitle}
+            {site.heroAccent && <> <span className="accent">{site.heroAccent}</span></>}
           </h1>
-          <p className="hero-text">
-            We create unforgettable printed moments: custom tees, hoodies, tumblers, uniforms and personalized gifts
-            for your family, your events and your business.
-          </p>
+          {site.heroText && <p className="hero-text">{site.heroText}</p>}
           <div className="hero-actions">
             <Link to={PATHS.shop} className="btn btn-primary">
               Shop now <BiRightArrowAlt size={20} aria-hidden="true" />

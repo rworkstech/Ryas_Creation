@@ -1,18 +1,7 @@
-// Shared business details and page paths, so they only need changing in one place.
+// Page paths. Business details and page text live in the database and are edited on the admin page
+// (starting values: src/data/defaults.ts).
 
-export const SITE = {
-  name: 'Ryas Creation',
-  tagline: 'The place where you bring your ideas into reality.',
-  phone: '+1-801-427-6793',
-  email: 'creandomagia24@gmail.com',
-  city: 'Mount Pleasant, UT',
-  returnAddress: ['Ryas Creation', '388 E 100 N', 'Mt. Pleasant, UT 84647'],
-  hours: '9 AM – 5 PM',
-  facebook: 'https://www.facebook.com/profile.php?id=100088714841367',
-  tiktok: 'https://www.tiktok.com/@ryascreation',
-}
-
-// Paths match the live site so existing links and search results keep working.
+// Paths match the old site so existing links and search results keep working.
 export const PATHS = {
   home: '/',
   shop: '/shop-custom-gifts',
@@ -22,4 +11,31 @@ export const PATHS = {
   privacy: '/privacy-policy',
   cart: '/cart',
   orderConfirmed: '/order-confirmed',
+  admin: '/admin',
+}
+
+/** Product page addresses that would clash with the site's own pages */
+export const RESERVED_SLUGS = [
+  ...Object.values(PATHS).map((p) => p.slice(1)),
+  'shop',
+  'about',
+  'api',
+  'images',
+  'assets',
+  'robots.txt',
+  'favicon.ico',
+].filter(Boolean)
+
+export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+/** Turns a product title into a page address, e.g. "Men’s Tee!" → "mens-tee" */
+export function slugify(title: string): string {
+  return title
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f’']/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80)
+    .replace(/-+$/, '')
 }
