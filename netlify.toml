@@ -1,0 +1,18 @@
+# Netlify settings. The website lives in the Ryas_Creation folder of this repository.
+[build]
+  base = "Ryas_Creation"
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+# Stripe checkout API
+[[redirects]]
+  from = "/api/checkout"
+  to = "/.netlify/functions/checkout"
+  status = 200
+
+# Single-page app: every other address loads the site, which shows the right page
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

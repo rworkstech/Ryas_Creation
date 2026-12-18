@@ -21,4 +21,5 @@ export const PATHS = {
   refund: '/refund-policy',
   privacy: '/privacy-policy',
   cart: '/cart',
+  orderConfirmed: '/order-confirmed',
 }

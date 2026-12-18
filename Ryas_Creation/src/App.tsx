@@ -10,6 +10,7 @@ import Contact from './pages/Contact'
 import RefundPolicy from './pages/RefundPolicy'
 import PrivacyPolicy from './pages/PrivacyPolicy'
 import Cart from './pages/Cart'
+import OrderConfirmed from './pages/OrderConfirmed'
 import NotFound from './pages/NotFound'
 import ProductPage from './pages/ProductPage'
 import { PATHS } from './site'
@@ -22,6 +23,7 @@ const TITLES: Record<string, string> = {
   [PATHS.refund]: 'Refund policy | Ryas Creation',
   [PATHS.privacy]: 'Privacy policy | Ryas Creation',
   [PATHS.cart]: 'Your bag | Ryas Creation',
+  [PATHS.orderConfirmed]: 'Thank you for your order | Ryas Creation',
 }
 
 /** Scroll to the top and update the tab title whenever the page changes. */
@@ -48,6 +50,7 @@ function App(): React.JSX.Element {
         <Route path={PATHS.refund} element={<RefundPolicy />} />
         <Route path={PATHS.privacy} element={<PrivacyPolicy />} />
         <Route path={PATHS.cart} element={<Cart />} />
+        <Route path={PATHS.orderConfirmed} element={<OrderConfirmed />} />
         {/* short aliases */}
         <Route path="/shop" element={<Navigate to={PATHS.shop} replace />} />
         <Route path="/about" element={<Navigate to={PATHS.about} replace />} />

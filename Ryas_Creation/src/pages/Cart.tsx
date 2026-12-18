@@ -1,6 +1,6 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BiMinus, BiPlus, BiShoppingBag, BiTrash, BiEnvelope } from 'react-icons/bi'
+import { BiMinus, BiPlus, BiShoppingBag, BiTrash, BiLockAlt, BiStore, BiPackage } from 'react-icons/bi'
 import PageHeader from '../components/PageHeader'
 import { useBag, type BagLine } from '../cart/cartContext'
 import { formatPrice } from '../data/products'
@@ -9,7 +9,9 @@ import '../css/Pages.css'
 import '../css/Product.css'
 import '../css/Cart.css'
 
-// Until online payment is added, checkout sends the whole bag to the shop by email.
+type Delivery = 'pickup' | 'ship'
+
+// Backup for when card checkout is unavailable: sends the whole bag to the shop by email.
 function orderEmail(lines: BagLine[], subtotal: number): string {
   const body = [
     "Hi! I'd like to place this order:",
@@ -30,6 +32,31 @@ function orderEmail(lines: BagLine[], subtotal: number): string {
 
 function Cart(): React.JSX.Element {
   const { lines, count, subtotal, setQty, remove, clear } = useBag()
+  const [delivery, setDelivery] = useState<Delivery>('pickup')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  // Ask our server for a Stripe Checkout page (it works out the prices itself), then go there.
+  async function checkout(): Promise<void> {
+    setBusy(true)
+    setError('')
+    try {
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          delivery,
+          items: lines.map(({ slug, size, color, qty }) => ({ slug, size, color, qty })),
+        }),
+      })
+      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
+      if (!res.ok || !data.url) throw new Error(data.error || 'We couldn’t start checkout right now. Please try again.')
+      window.location.assign(data.url)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+      setBusy(false)
+    }
+  }
 
   if (lines.length === 0) {
     return (
@@ -95,12 +122,38 @@ function Cart(): React.JSX.Element {
               <span>Subtotal ({count} item{count === 1 ? '' : 's'})</span>
               <strong>{formatPrice(subtotal)}</strong>
             </div>
-            <p className="summary-note">Shipping or pickup is arranged when we confirm your order.</p>
-            <a className="btn btn-primary btn-lg summary-btn" href={orderEmail(lines, subtotal)}>
-              <BiEnvelope size={20} aria-hidden="true" /> Send order
-            </a>
+
+            <fieldset className="delivery">
+              <legend>How would you like to get it?</legend>
+              <label className={delivery === 'pickup' ? 'is-active' : ''}>
+                <input type="radio" name="delivery" value="pickup" checked={delivery === 'pickup'} onChange={() => setDelivery('pickup')} />
+                <BiStore size={20} aria-hidden="true" />
+                <span>
+                  <strong>Pick up</strong>
+                  <small>In {SITE.city}. We’ll let you know when it’s ready.</small>
+                </span>
+              </label>
+              <label className={delivery === 'ship' ? 'is-active' : ''}>
+                <input type="radio" name="delivery" value="ship" checked={delivery === 'ship'} onChange={() => setDelivery('ship')} />
+                <BiPackage size={20} aria-hidden="true" />
+                <span>
+                  <strong>Ship to me</strong>
+                  <small>Enter your address at checkout (US only).</small>
+                </span>
+              </label>
+            </fieldset>
+
+            <button type="button" className="btn btn-primary btn-lg summary-btn" onClick={checkout} disabled={busy}>
+              <BiLockAlt size={20} aria-hidden="true" /> {busy ? 'Opening checkout…' : 'Checkout'}
+            </button>
+            {error && (
+              <p className="checkout-error" role="alert">
+                {error}
+              </p>
+            )}
             <p className="order-help">
-              This opens your email with your order filled in. We’ll reply to confirm your order and payment.
+              Pay securely by card on the next page, powered by Stripe. Prefer not to pay online?{' '}
+              <a href={orderEmail(lines, subtotal)}>Send your order by email</a>.
             </p>
             <div className="summary-links">
               <Link to={PATHS.shop}>Continue shopping</Link>
