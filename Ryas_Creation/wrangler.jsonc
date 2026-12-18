@@ -1,6 +1,6 @@
 // Cloudflare Worker settings for ryascreations.com.
 // `npm run deploy` builds the site and uploads it. The database (D1) and photo storage (R2) are created
-// automatically on the first deploy. Secrets are set with `npx wrangler secret put <NAME>` (see README).
+// on Cloudflare (ids below). Secrets are set with `npx wrangler secret put <NAME>` (see README).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ryas-creation",
@@ -13,7 +13,14 @@
     // These addresses are answered by the Worker instead of the website files
     "run_worker_first": ["/api/*", "/images/*"]
   },
-  "d1_databases": [{ "binding": "DB", "database_name": "ryas-creation" }],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ryas-creation", "database_id": "89267416-7111-4e05-b7de-3168f7aae800" }
+  ],
   "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "ryas-creation-images" }],
+  // The site's web addresses (Cloudflare creates the DNS records)
+  "routes": [
+    { "pattern": "ryascreations.com", "custom_domain": true },
+    { "pattern": "www.ryascreations.com", "custom_domain": true }
+  ],
   "observability": { "enabled": true }
 }
