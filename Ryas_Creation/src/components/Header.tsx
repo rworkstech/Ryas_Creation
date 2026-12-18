@@ -2,14 +2,15 @@ import React, { useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { BiShoppingBag, BiMenu, BiX } from 'react-icons/bi'
 import '../css/Header.css'
+import { PATHS } from '../site'
 
 const links = [
-    { to: '/', label: 'Home', end: true },
-    { to: '/shop', label: 'Shop' },
-    { to: '/aboutpersonalized-items', label: 'About' },
-    { to: '/contact', label: 'Contact' },
-    { to: '/refund-policy', label: 'Refund policy' },
-    { to: '/privacy-policy', label: 'Privacy policy' },
+    { to: PATHS.home, label: 'Home', end: true },
+    { to: PATHS.shop, label: 'Shop' },
+    { to: PATHS.about, label: 'About' },
+    { to: PATHS.contact, label: 'Contact' },
+    { to: PATHS.refund, label: 'Refund policy' },
+    { to: PATHS.privacy, label: 'Privacy policy' },
 ]
 
 function Header(): React.JSX.Element {
@@ -21,7 +22,7 @@ function Header(): React.JSX.Element {
     return (
         <header className="site-header">
             <div className="container header-inner">
-                <Link className="logo" to="/" aria-label="Ryas Creation home">
+                <Link className="logo" to={PATHS.home} aria-label="Ryas Creation home">
                     <img src="/assets/site/logo-trim.png" alt="Ryas Creation logo" />
                 </Link>
 
@@ -38,7 +39,7 @@ function Header(): React.JSX.Element {
                 </nav>
 
                 <div className="header-actions">
-                    <Link className="cart-button" to="/cart" aria-label="Go to cart">
+                    <Link className="cart-button" to={PATHS.cart} aria-label="Go to cart">
                         <BiShoppingBag aria-hidden="true" size={24} />
                     </Link>
                     <button

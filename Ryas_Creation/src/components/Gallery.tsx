@@ -1,4 +1,7 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
+import { BiRightArrowAlt } from 'react-icons/bi'
+import { PATHS } from '../site'
 import '../css/Gallery.css'
 import Carousel from '../components/Carousel'
 
@@ -40,7 +43,11 @@ const images: ImageItem[] = [
 
 const bySection = (s: SectionName) => images.filter((i) => i.section === s)
 
-function Gallery(): React.JSX.Element {
+/**
+ * full   – Memories / Projects / Uniforms carousels plus the photo grid (About page)
+ * teaser – photo grid only, with a link to the About page (Home page)
+ */
+function Gallery({ variant = 'full' }: { variant?: 'full' | 'teaser' }): React.JSX.Element {
   const handleImgError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
     const t = e.currentTarget
     if (!t.dataset.fallback) {
@@ -48,6 +55,16 @@ function Gallery(): React.JSX.Element {
       t.src = `${IMG}/logo-trim.png`
     }
   }
+
+  const masonry = (
+    <div className="masonry">
+      {bySection('gallery').map((img) => (
+        <figure className="masonry-item" key={img.id}>
+          <img src={img.src} alt={img.alt} loading="lazy" onError={handleImgError} />
+        </figure>
+      ))}
+    </div>
+  )
 
   return (
     <section className="Gallery">
@@ -58,45 +75,52 @@ function Gallery(): React.JSX.Element {
           <p className="page-subtitle">Capturing unforgettable moments</p>
         </div>
 
-        <div className="gallery-block">
-          <div className="block-head">
-            <h3 className="section-title">Memories</h3>
-            <p className="section-subtitle">Create lasting memories with our customized products.</p>
-          </div>
-          <Carousel items={bySection('memories')} itemsPerPage={3} onImgError={handleImgError} />
-        </div>
-
-        <div className="gallery-columns">
+        {variant === 'teaser' ? (
           <div className="gallery-block">
-            <div className="block-head">
-              <h3 className="section-title">Projects</h3>
-              <p className="section-subtitle">Creative and unique designs.</p>
+            {masonry}
+            <div className="gallery-more">
+              <Link to={PATHS.about} className="btn btn-outline">
+                See more of our work <BiRightArrowAlt size={20} aria-hidden="true" />
+              </Link>
             </div>
-            <Carousel items={bySection('projects')} itemsPerPage={1} onImgError={handleImgError} />
           </div>
-
-          <div className="gallery-block">
-            <div className="block-head">
-              <h3 className="section-title">Uniforms</h3>
-              <p className="section-subtitle">Professional uniforms tailored for your business needs.</p>
+        ) : (
+          <>
+            <div className="gallery-block">
+              <div className="block-head">
+                <h3 className="section-title">Memories</h3>
+                <p className="section-subtitle">Create lasting memories with our customized products.</p>
+              </div>
+              <Carousel items={bySection('memories')} itemsPerPage={3} onImgError={handleImgError} />
             </div>
-            <Carousel items={bySection('uniforms')} itemsPerPage={1} onImgError={handleImgError} />
-          </div>
-        </div>
 
-        <div className="gallery-block">
-          <div className="block-head center">
-            <h3 className="section-title">More of our creations</h3>
-            <p className="section-subtitle">Tumblers, keychains, invitations, graduation caps and more.</p>
-          </div>
-          <div className="masonry">
-            {bySection('gallery').map((img) => (
-              <figure className="masonry-item" key={img.id}>
-                <img src={img.src} alt={img.alt} loading="lazy" onError={handleImgError} />
-              </figure>
-            ))}
-          </div>
-        </div>
+            <div className="gallery-columns">
+              <div className="gallery-block">
+                <div className="block-head">
+                  <h3 className="section-title">Projects</h3>
+                  <p className="section-subtitle">Creative and unique designs.</p>
+                </div>
+                <Carousel items={bySection('projects')} itemsPerPage={1} onImgError={handleImgError} />
+              </div>
+
+              <div className="gallery-block">
+                <div className="block-head">
+                  <h3 className="section-title">Uniforms</h3>
+                  <p className="section-subtitle">Professional uniforms tailored for your business needs.</p>
+                </div>
+                <Carousel items={bySection('uniforms')} itemsPerPage={1} onImgError={handleImgError} />
+              </div>
+            </div>
+
+            <div className="gallery-block">
+              <div className="block-head center">
+                <h3 className="section-title">More of our creations</h3>
+                <p className="section-subtitle">Tumblers, keychains, invitations, graduation caps and more.</p>
+              </div>
+              {masonry}
+            </div>
+          </>
+        )}
       </div>
     </section>
   )

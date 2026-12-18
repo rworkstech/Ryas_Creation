@@ -2,6 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { BiRightArrowAlt } from 'react-icons/bi'
 import '../css/Hero.css'
+import { PATHS } from '../site'
 
 function Hero(): React.JSX.Element {
   return (
@@ -17,12 +18,12 @@ function Hero(): React.JSX.Element {
             for your family, your events and your business.
           </p>
           <div className="hero-actions">
-            <Link to="/shop" className="btn btn-primary">
+            <Link to={PATHS.shop} className="btn btn-primary">
               Shop now <BiRightArrowAlt size={20} aria-hidden="true" />
             </Link>
-            <a href="mailto:creandomagia24@gmail.com" className="btn btn-outline">
+            <Link to={PATHS.contact} className="btn btn-outline">
               Request a custom design
-            </a>
+            </Link>
           </div>
           <dl className="hero-stats">
             <div>

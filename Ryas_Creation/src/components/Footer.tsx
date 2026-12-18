@@ -2,10 +2,8 @@ import React from "react"
 import { Link } from 'react-router-dom'
 import { FaFacebookF, FaTiktok } from 'react-icons/fa'
 import { BiPhone, BiEnvelope } from 'react-icons/bi'
-import '../css/About.css'
-
-const PHONE = '+1-801-427-6793'
-const EMAIL = 'creandomagia24@gmail.com'
+import '../css/Footer.css'
+import { PATHS, SITE } from '../site'
 
 function Footer(): React.JSX.Element {
   return (
@@ -20,7 +18,7 @@ function Footer(): React.JSX.Element {
           <div className="socials">
             <a
               className="social"
-              href="https://www.facebook.com/profile.php?id=100088714841367"
+              href={SITE.facebook}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Facebook"
@@ -29,7 +27,7 @@ function Footer(): React.JSX.Element {
             </a>
             <a
               className="social"
-              href="https://www.tiktok.com/@ryascreation"
+              href={SITE.tiktok}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="TikTok"
@@ -41,20 +39,21 @@ function Footer(): React.JSX.Element {
 
         <div className="footer-col">
           <h4>Contact us</h4>
-          <a className="footer-link" href={`tel:${PHONE.replace(/-/g, '')}`}>
-            <BiPhone aria-hidden="true" /> {PHONE}
+          <a className="footer-link" href={`tel:${SITE.phone.replace(/-/g, '')}`}>
+            <BiPhone aria-hidden="true" /> {SITE.phone}
           </a>
-          <a className="footer-link" href={`mailto:${EMAIL}`}>
-            <BiEnvelope aria-hidden="true" /> {EMAIL}
+          <a className="footer-link" href={`mailto:${SITE.email}`}>
+            <BiEnvelope aria-hidden="true" /> {SITE.email}
           </a>
         </div>
 
         <div className="footer-col">
           <h4>Explore</h4>
-          <Link className="footer-link" to="/shop">Shop</Link>
-          <Link className="footer-link" to="/aboutpersonalized-items">About</Link>
-          <Link className="footer-link" to="/refund-policy">Refund policy</Link>
-          <Link className="footer-link" to="/privacy-policy">Privacy policy</Link>
+          <Link className="footer-link" to={PATHS.shop}>Shop</Link>
+          <Link className="footer-link" to={PATHS.about}>About</Link>
+          <Link className="footer-link" to={PATHS.contact}>Contact</Link>
+          <Link className="footer-link" to={PATHS.refund}>Refund policy</Link>
+          <Link className="footer-link" to={PATHS.privacy}>Privacy policy</Link>
         </div>
       </div>
 

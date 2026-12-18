@@ -1,18 +1,55 @@
 import './css/App.css'
-import React from 'react'
-import { Routes, Route } from 'react-router-dom'
+import React, { useEffect } from 'react'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Header from './components/Header.tsx'
-import Footer from './components/About.tsx'
+import Footer from './components/Footer.tsx'
 import Home from './pages/Home'
 import Shop from './pages/Shop'
+import About from './pages/About'
+import Contact from './pages/Contact'
+import RefundPolicy from './pages/RefundPolicy'
+import PrivacyPolicy from './pages/PrivacyPolicy'
+import Cart from './pages/Cart'
+import NotFound from './pages/NotFound'
+import { PATHS } from './site'
+
+const TITLES: Record<string, string> = {
+  [PATHS.home]: 'Custom Printing & Personalized Gifts | Ryas Creation',
+  [PATHS.shop]: 'Shop Unique Custom Gifts | Ryas Creation',
+  [PATHS.about]: 'Personalized Items & Custom T-Shirts | Ryas Creation',
+  [PATHS.contact]: 'Contact Ryas Creation custom printing today | Ryas Creation',
+  [PATHS.refund]: 'Refund policy | Ryas Creation',
+  [PATHS.privacy]: 'Privacy policy | Ryas Creation',
+  [PATHS.cart]: 'Cart | Ryas Creation',
+}
+
+/** Scroll to the top and update the tab title whenever the page changes. */
+function RouteEffects(): null {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    document.title = TITLES[pathname] ?? 'Page not found | Ryas Creation'
+  }, [pathname])
+  return null
+}
 
 function App(): React.JSX.Element {
   return (
     <div className="site-root">
+      <RouteEffects />
       <Header />
       <Routes>
-        <Route index path="/" element={<Home />} />
-        <Route path="/shop" element={<Shop />} />
+        <Route index element={<Home />} />
+        <Route path={PATHS.shop} element={<Shop />} />
+        <Route path={PATHS.about} element={<About />} />
+        <Route path={PATHS.contact} element={<Contact />} />
+        <Route path={PATHS.refund} element={<RefundPolicy />} />
+        <Route path={PATHS.privacy} element={<PrivacyPolicy />} />
+        <Route path={PATHS.cart} element={<Cart />} />
+        {/* short aliases */}
+        <Route path="/shop" element={<Navigate to={PATHS.shop} replace />} />
+        <Route path="/about" element={<Navigate to={PATHS.about} replace />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />
     </div>

@@ -199,3 +199,9 @@
   .masonry { column-count: 2; column-gap: 12px; }
   .masonry-item { margin-bottom: 12px; }
 }
+
+.gallery-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
